@@ -1,4 +1,5 @@
-﻿import os
+```﻿
+import os
 from Bio import Entrez
 import matplotlib.pyplot as plt
 from collections import Counter
@@ -25,10 +26,8 @@ else:
 
 
 Entrez.email = user_email
-Entrez.api_key = user_api_key
-	
-
-
+Entrez.api_key = user_api_key 
+```
 
 user_data_file = "user_data.txt": Program tworzy zmienną tekstową przechowującą nazwę pliku, w którym będą zapisane dane użytkownika.
 if os.path.exists(user_data_file):: Funkcja sprawdza, czy plik o nazwie user_data.txt znajduje się w katalogu roboczym programu. Zwraca wartość logiczną Prawda lub Fałsz.
@@ -45,10 +44,7 @@ f.write(f"{user_email}\n{user_api_key}"): Zapisuje w pliku pobrany email i klucz
 
 
 
-
-
-
-
+```
 # --- 2. WYSZUKIWANIE W GENBANK (Nucleotide) ---
 tax_id = input("Podaj TaxID gatunku poszukiwanego gatunku: ")
 
@@ -68,9 +64,7 @@ total_count = record["Count"]
 
 
 print(f"Znaleziono łącznie {total_count} rekordów sekwencji.")
-	
-
-
+```
 
 tax_id = input(...): Zatrzymuje działanie programu i pobiera od użytkownika numer identyfikacyjny taksonomii (TaxID). Jest to unikalny numer przypisany do konkretnego gatunku lub grupy organizmów w bazie NCBI.
 search_term = f"txid{tax_id}[Taxonomy ID]": Tworzy ciąg znaków sformatowany zgodnie ze składnią zapytań NCBI. Użycie tagu [Taxonomy ID] instruuje wyszukiwarkę, aby przeszukała pole identyfikatora taksonomicznego, a nie np. tekst opisu sekwencji.
@@ -84,11 +78,7 @@ handle.close(): Zamyka połączenie sieciowe i zwalnia zasoby systemowe przypisa
 id_list = record["IdList"]: Wyciąga ze słownika listę unikalnych identyfikatorów (Accession Numbers/GI) dla sekwencji, które pasowały do zapytania. To są klucze, które w kolejnych krokach pozwolą pobrać pełne dane sekwencji.
 total_count = record["Count"]: Pobiera informację o całkowitej liczbie rekordów znalezionych w bazie dla tego TaxID (może być ona większa niż limit retmax).
 
-
-
-
-
-
+```
 # --- 3. ANALIZA NAJCZĘSTSZYCH GENÓW ---
 print("Pobieram szczegóły rekordów, aby zliczyć geny...")
 if not id_list:
@@ -118,10 +108,7 @@ else:
     # Liczenie wystąpień
     counts = Counter(gene_names)
     most_common = counts.most_common(10)
-	
-
-
-
+```
 if not id_list:: Program sprawdza, czy lista identyfikatorów uzyskana w poprzednim kroku jest pusta. Jeśli tak, wyświetla komunikat o braku wyników i przerywa dalsze operacje w tym bloku
 id=",".join(id_list): Metoda join łączy wszystkie elementy listy id_list w jeden ciąg znaków, rozdzielając je przecinkami. Jest to wymagany format dla zapytania URL do serwerów NCBI.
 handle = Entrez.esummary(...): Inicjuje zapytanie do narzędzia Esummary. W przeciwieństwie do Esearch (który zwraca tylko ID), to narzędzie zwraca metadane rekordów (tzw. DocSums), takie jak tytuły, daty modyfikacji czy długości sekwencji.
@@ -133,10 +120,7 @@ split("gene=")[1].split("]")[0]: Dzieli tekst na części. Pobiera fragment znaj
 Wariant B: Szukanie nawiasów okrągłych:
 elif "(" in title and ")" in title:: Jeśli nie znaleziono tagu gene=, program szuka tekstu w nawiasach (standardowy format zapisu symbolu genu w tytule rekordu).
 split("(")[-1].split(")")[0]: Pobiera tekst z wnętrza ostatnich nawiasów okrągłych w tytule i dodaje go do listy gene_names.
-
-
-
-
+```
     # --- 4. WIZUALIZACJA ---
     if most_common:
         names, values = zip(*most_common)
@@ -150,10 +134,7 @@ split("(")[-1].split(")")[0]: Pobiera tekst z wnętrza ostatnich nawiasów okrą
         plt.show()
     else:
         print("Nie udało się jednoznacznie zidentyfikować nazw genów w pobranych rekordach.")
-	
-
-
-
+```
 if most_common:: Program sprawdza, czy lista most_common zawiera jakiekolwiek elementy. Jeśli lista jest pusta (nie znaleziono nazw genów), wykonany zostanie blok else
 names, values = zip(*most_common): Ta linijka rozdziela listę krotek (np. [('GenA', 5), ('GenB', 3)]) na dwie osobne sekwencje.
 names otrzymuje wszystkie pierwsze elementy (nazwy genów).
@@ -166,11 +147,7 @@ plt.xticks(rotation=45): Obraca etykiety na osi X (nazwy genów) o 45 stopni. Za
 plt.tight_layout(): Automatycznie koryguje marginesy wykresu, aby wszystkie etykiety i tytuły zmieściły się w oknie bez przycinania.
 plt.show(): Renderuje gotowy obraz i wyświetla go w oknie graficznym lub interfejsie użytkownika.
 else: print(...): Jeśli lista most_common była pusta, program pomija generowanie wykresu i wyświetla komunikat o braku danych do wizualizacji.
-
-
-        
-
-
+```
 # --- 5. MOST COMMON GENE--- 
 #Zakładamy, że 'most_common' to lista krotek [('Symbol', Liczba), ...] z poprzedniego kroku
 if most_common:
@@ -208,9 +185,7 @@ if most_common:
         print("Nie znaleziono sekwencji dla tego symbolu w bazie Nucleotide.")
 else:
     print("Brak danych do pobrania.")  
-	
-
-    
+```	 
 top_gene_symbol = most_common[0][0]: Z listy krotek most_common (posortowanej malejąco według liczby wystąpień) program pobiera pierwszy element (indeks 0). Następnie z tej krotki wyciąga pierwszy element (indeks 0), czyli tekstowy symbol genu (np. "COI")
 fasta_search_term = ...: Tworzy nowe, precyzyjne zapytanie do bazy NCBI. Łączy nazwę genu z tagiem [Gene Name] oraz identyfikator gatunku [Taxonomy ID] za pomocą operatora logicznego AND. Ma to na celu odfiltrowanie wyników tylko do konkretnego genu u konkretnego gatunku.
 handle = Entrez.esearch(db="nucleotide", term=fasta_search_term, retmax=10): Program ponownie odpytuje bazę danych, ale tym razem zawęża wyniki do maksymalnie 10 rekordów (retmax=10) pasujących do ścisłego zapytania o gen
@@ -222,10 +197,7 @@ fasta_data = handle.read(): Odczytuje całą zawartość przesłaną przez serwe
 filename = f"sekwencje_{top_gene_symbol}_{tax_id}.fasta": Generuje dynamiczną nazwę pliku, wykorzystując symbol genu i TaxID
 with open(filename, "w") as f:: Otwiera (lub tworzy) plik w trybie zapisu tekstowego ("w").
 f.write(fasta_data): Przenosi pobrane dane z pamięci RAM komputera na dysk twardy do pliku .fasta
-
-
-
-
+```
 # --- 7. DOPASOWANIE MAFFT  ---
 if fasta_ids and os.path.exists(filename):
     print(f"\n--- Uruchamianie MAFFT dla pliku: {filename} ---")
@@ -243,7 +215,7 @@ if fasta_ids and os.path.exists(filename):
         # Wczytanie dopasowania
         alignment = AlignIO.read(StringIO(result.stdout), "fasta")
         alignment_len = alignment.get_alignment_length()
-	
+```
 
         
  if fasta_ids and os.path.exists(filename):: Zabezpieczenie sprawdzające dwa warunki: czy lista identyfikatorów nie jest pusta oraz czy fizyczny plik .fasta został poprawnie utworzony na dysku w poprzednim kroku.
@@ -257,10 +229,7 @@ Po zakończeniu pracy przez MAFFT, dopasowane sekwencje (zawierające przerwy oz
 StringIO(result.stdout): Ponieważ AlignIO oczekuje obiektu plikowego, a wynik z subprocess jest zwykłym tekstem, StringIO tworzy "wirtualny plik" w pamięci RAM.
 AlignIO.read(..., "fasta"): Funkcja z biblioteki Biopython parsuje (analizuje) wynik z MAFFT. Tworzy obiekt MultipleSeqAlignment, który reprezentuje macierz, gdzie każdy wiersz to sekwencja jednego organizmu, a kolumny reprezentują odpowiadające sobie pozycje nukleotydów.
 alignment.get_alignment_length(): Oblicza całkowitą długość dopasowania. W formacie MSA wszystkie sekwencje są wydłużane do tej samej długości poprzez wstawienie luk (gaps). Długość ta obejmuje zarówno nukleotydy, jak i wszystkie wprowadzone znaki -.
-
-
-
-
+```
     # --- 8. GENEROWANIE KONSENSUSU ---
         consensus_list = []
         threshold = 0.5  # Próg większości (50%)
@@ -288,9 +257,7 @@ alignment.get_alignment_length(): Oblicza całkowitą długość dopasowania. W 
             id=f"Consensus_{top_gene_symbol}",
             description=f"Consensus based on {len(alignment)} sequences (threshold={threshold})"
         )
-	
-
-        
+```	      
 consensus_list = []: Tworzy pustą listę, w której będą przechowywane wybrane znaki (nukleotydy lub luki) dla każdej pozycji.
 threshold = 0.5: Ustala próg decyzyjny na poziomie 50%. Oznacza to, że dany znak zostanie uznany za "konsensusowy", jeśli występuje w co najmniej połowie sekwencji na danej pozycji.
 for i in range(alignment_len):: Pętla przechodzi przez każdą kolumnę macierzy dopasowania (od 0 do całkowitej długości dopasowania).
@@ -304,11 +271,7 @@ SeqRecord(...): Pakuje gotową sekwencję w obiekt klasy SeqRecord, co pozwala n
 Seq(consensus_str): Konwertuje zwykły tekst na obiekt sekwencji biologicznej.
 id: Nadaje unikalny identyfikator (np. "Consensus_COI").
 description: Dodaje opis zawierający informację o liczbie sekwencji źródłowych i użytym progu procentowym.
-
-
-
-
-     
+```  
    # Zapis plików
         AlignIO.write(alignment, "alignment_results.fasta", "fasta")
         
@@ -327,11 +290,7 @@ description: Dodaje opis zawierający informację o liczbie sekwencji źródłow
         print(f"Błąd podczas pracy MAFFT: {e.stderr}")
     except Exception as e:
         print(f"Wystąpił nieoczekiwany błąd: {e}")
-
-
-	
-
-        
+```
 AlignIO.write(alignment, "alignment_results.fasta", "fasta"): Funkcja ta bierze obiekt dopasowania wielokrotnego (macierz z lukami -) i zapisuje go w formacie FASTA. W tym pliku wszystkie sekwencje mają tę samą długość, co pozwala na ich bezpośrednie porównywanie w przeglądarkach bioinformatycznych.
 consensus_filename = "consensus.fasta": Definiuje nazwę pliku dla pojedynczej, wyliczonej sekwencji wzorcowej.
 SeqIO.write(consensus_record, out_handle, "fasta"): Zapisuje obiekt consensus_record (utworzony w poprzednim kroku) do pliku. W odróżnieniu od AlignIO, SeqIO służy do operowania na pojedynczych rekordach sekwencji.
@@ -340,12 +299,7 @@ except FileNotFoundError:: Ten blok wykonuje się tylko wtedy, gdy system nie mo
 except subprocess.CalledProcessError as e:: Ten błąd występuje, gdy program MAFFT został uruchomiony, ale przerwał pracę z powodu błędu wewnętrznego (np. otrzymał uszkodzone dane wejściowe).
 e.stderr: Program wypisuje wtedy konkretny komunikat błędu zwrócony bezpośrednio przez silnik MAFFT.
 except Exception as e:: Jest to "siatka bezpieczeństwa" – przechwytuje wszystkie inne, nieprzewidziane błędy (np. brak miejsca na dysku, brak uprawnień do zapisu pliku), zapobiegając "wykrzaczeniu się" aplikacji i wyświetlając treść błędu.
-
-
-
-
-
-
+```
 # --- 9. URUCHAMIANIE BLAST (NCBI) ---
 if 'consensus_record' in locals():
     print(f"\n--- Uruchamianie BLAST dla sekwencji konsensusowej: {consensus_record.id} ---")
@@ -397,10 +351,7 @@ if 'consensus_record' in locals():
         print(f"Wystąpił błąd podczas odpytywania BLAST: {e}")
 else:
     print("Brak sekwencji konsensusowej do przesłania do BLAST.")
-	
-
-
-
+```
 if 'consensus_record' in locals():: Program sprawdza, czy zmienna consensus_record została poprawnie utworzona we wcześniejszych etapach.
 NCBIWWW.qblast("blastn", "nt", ...): Funkcja wysyła żądanie do serwerów NCBI.
 blastn: Określa program (porównywanie nukleotydów z nukleotydami).
@@ -416,7 +367,7 @@ Program przetwarza wyniki, schodząc przez trzy poziomy struktury danych:
 3. hsp (High-scoring Segment Pair): Reprezentuje konkretny fragment (podregion), w którym nastąpiło dopasowanie. Jeden organizm może mieć kilka takich fragmentów.
 Wewnątrz pętli program wylicza i formatuje kluczowe wskaźniki:
 * Procent identyczności: Obliczany jako stosunek liczby identycznych nukleotydów do całkowitej długości dopasowania:
-  
+  **identity = hsp.identities/hsp.align_length * 100**
 * E-value (hsp.expect): Parametr statystyczny opisujący liczbę dopasowań o podobnej punktacji, które można znaleźć w bazie danych przez czysty przypadek. Im niższa wartość (bliższa zeru), tym bardziej znaczące biologicznie jest dopasowanie.
 * Formatowanie tekstu:
    * [:70]: Skraca tytuł do 70 znaków.
